@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kuis Latihan LKP 1–10 · Pelatihan Manajer KDKMP</title>
+<meta name="description" content="Latihan soal pilihan ganda LKP 1–10 dengan pembahasan, kasus simulasi KDKMP Suka Maju.">
+<style>
+  :root{--bg:#f6f7f4;--card:#fff;--ink:#1d2421;--muted:#5d6762;--line:#dde2dd;--brand:#b3261e;--brand2:#7a1a14;--ok:#1f7a4a;--okbg:#e5f4ec;--bad:#b3261e;--badbg:#fbe9e7;--chip:#eef1ee}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  header{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;padding:22px 16px}
+  header .w{max-width:760px;margin:0 auto}
+  header h1{margin:0;font-size:1.35rem}
+  header p{margin:4px 0 0;opacity:.9;font-size:.93rem}
+  main{max-width:760px;margin:0 auto;padding:18px 14px 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+  h2{font-size:1.1rem;margin:0 0 10px}
+  .mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+  .mods label{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:.93rem}
+  .mods label:has(input:checked){border-color:var(--brand);background:#fff5f4}
+  .mods .n{margin-left:auto;color:var(--muted);font-size:.8rem}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+  button{font:inherit;border:0;border-radius:10px;padding:11px 18px;cursor:pointer;background:var(--brand);color:#fff;font-weight:600}
+  button.sec{background:var(--chip);color:var(--ink);font-weight:500}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  select{font:inherit;padding:9px;border-radius:10px;border:1px solid var(--line);background:#fff}
+  .top{display:flex;justify-content:space-between;align-items:center;font-size:.88rem;color:var(--muted);margin-bottom:8px;gap:8px}
+  .bar{height:6px;background:var(--chip);border-radius:9px;overflow:hidden;margin-bottom:14px}
+  .bar i{display:block;height:100%;background:var(--brand);width:0;transition:width .25s}
+  .tag{display:inline-block;background:var(--chip);border-radius:20px;padding:2px 10px;font-size:.78rem;color:var(--muted);margin-bottom:8px}
+  .q{font-size:1.08rem;font-weight:600;margin:0 0 14px}
+  .opt{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:1.5px solid var(--line);font-weight:400;margin-bottom:9px;padding:12px 14px}
+  .opt:hover:not(:disabled){border-color:var(--brand)}
+  .opt b{display:inline-block;width:24px;color:var(--muted)}
+  .opt.ok{border-color:var(--ok);background:var(--okbg)}
+  .opt.bad{border-color:var(--bad);background:var(--badbg)}
+  .opt:disabled{cursor:default;opacity:1}
+  .fb{border-radius:10px;padding:12px 14px;margin-top:6px;font-size:.95rem}
+  .fb.ok{background:var(--okbg);border-left:4px solid var(--ok)}
+  .fb.bad{background:var(--badbg);border-left:4px solid var(--bad)}
+  .big{font-size:2.6rem;font-weight:800;margin:4px 0}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+  .rev{border-top:1px solid var(--line);padding:12px 0}
+  .rev .y{color:var(--bad)} .rev .c{color:var(--ok)}
+  .muted{color:var(--muted);font-size:.88rem}
+  footer{text-align:center;color:var(--muted);font-size:.8rem;padding:10px}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<header><div class="w">
+  <h1>Kuis Latihan LKP 1–10</h1>
+  <p>Pelatihan Manajer KDKMP · Kasus simulasi KDKMP Suka Maju</p>
+</div></header>
+
+<main>
+  <!-- SETUP -->
+  <section id="setup">
+    <div class="card">
+      <h2>1. Pilih modul</h2>
+      <div class="mods" id="mods"></div>
+      <div class="row">
+        <button class="sec" id="all">Pilih semua</button>
+        <button class="sec" id="none">Kosongkan</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>2. Jumlah soal</h2>
+      <div class="row" style="margin-top:0">
+        <select id="count">
+          <option value="10">10 soal</option>
+          <option value="20" selected>20 soal</option>
+          <option value="40">40 soal</option>
+          <option value="0">Semua soal dari modul terpilih</option>
+        </select>
+        <span class="muted" id="avail"></span>
+      </div>
+      <div class="row">
+        <button id="start">Mulai kuis</button>
+      </div>
+      <p class="muted">Soal dan pilihan jawaban diacak setiap kali mulai. Pembahasan muncul setelah kamu menjawab.</p>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz" class="hide">
+    <div class="card">
+      <div class="top"><span id="pos"></span><span id="sc"></span></div>
+      <div class="bar"><i id="prog"></i></div>
+      <span class="tag" id="mtag"></span>
+      <p class="q" id="qtext"></p>
+      <div id="opts"></div>
+      <div id="fb"></div>
+      <div class="row">
+        <button id="next" class="hide">Lanjut</button>
+        <button class="sec" id="quit">Akhiri</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="result" class="hide">
+    <div class="card">
+      <h2>Hasil</h2>
+      <div class="big" id="pct"></div>
+      <p id="sum"></p>
+      <table id="permod"></table>
+      <div class="row">
+        <button id="retryWrong">Ulangi soal yang salah</button>
+        <button class="sec" id="again">Kuis baru</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Pembahasan soal yang salah</h2>
+      <div id="review"></div>
+    </div>
+  </section>
+</main>
+<footer>Materi latihan berdasarkan jawaban LKP kasus simulasi; angka bersifat ilustratif. Cek kembali ke modul resmi.</footer>
+
+<script src="questions.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const L = "ABCD";
+let deck = [], idx = 0, score = 0, answers = [];
+
+// setup
+const counts = {};
+QUESTIONS.forEach(q => counts[q.m] = (counts[q.m] || 0) + 1);
+$("mods").innerHTML = Object.entries(MODULES).map(([m, t]) =>
+  `<label><input type="checkbox" value="${m}" checked> ${t}<span class="n">${counts[m] || 0}</span></label>`).join("");
+const selected = () => [...document.querySelectorAll("#mods input:checked")].map(i => +i.value);
+const updAvail = () => {
+  const n = QUESTIONS.filter(q => selected().includes(q.m)).length;
+  $("avail").textContent = `${n} soal tersedia`;
+  $("start").disabled = n === 0;
+};
+$("mods").addEventListener("change", updAvail);
+$("all").onclick = () => { document.querySelectorAll("#mods input").forEach(i => i.checked = true); updAvail(); };
+$("none").onclick = () => { document.querySelectorAll("#mods input").forEach(i => i.checked = false); updAvail(); };
+updAvail();
+
+function show(id) { ["setup", "quiz", "result"].forEach(s => $(s).classList.toggle("hide", s !== id)); window.scrollTo(0, 0); }
+
+function begin(pool) {
+  deck = pool.map(q => ({ ...q, opts: shuffle(q.o.map((t, i) => ({ t, ok: i === 0 }))) }));
+  idx = 0; score = 0; answers = [];
+  show("quiz"); render();
+}
+$("start").onclick = () => {
+  const pool = shuffle(QUESTIONS.filter(q => selected().includes(q.m)));
+  const n = +$("count").value;
+  begin(n ? pool.slice(0, n) : pool);
+};
+
+function render() {
+  const q = deck[idx];
+  $("pos").textContent = `Soal ${idx + 1} dari ${deck.length}`;
+  $("sc").textContent = `Benar: ${score}`;
+  $("prog").style.width = (idx / deck.length * 100) + "%";
+  $("mtag").textContent = MODULES[q.m];
+  $("qtext").textContent = q.q;
+  $("fb").innerHTML = "";
+  $("next").classList.add("hide");
+  $("opts").innerHTML = "";
+  q.opts.forEach((o, i) => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.innerHTML = `<b>${L[i]}.</b> `;
+    b.appendChild(document.createTextNode(o.t));
+    b.onclick = () => pick(i);
+    $("opts").appendChild(b);
+  });
+}
+
+function pick(i) {
+  const q = deck[idx], ok = q.opts[i].ok;
+  const btns = $("opts").querySelectorAll("button");
+  btns.forEach((b, k) => { b.disabled = true; if (q.opts[k].ok) b.classList.add("ok"); });
+  if (!ok) btns[i].classList.add("bad");
+  if (ok) score++;
+  answers.push({ q, chosen: q.opts[i].t, ok });
+  const fb = document.createElement("div");
+  fb.className = "fb " + (ok ? "ok" : "bad");
+  fb.innerHTML = `<strong>${ok ? "Benar!" : "Belum tepat."}</strong> `;
+  fb.appendChild(document.createTextNode(q.e));
+  $("fb").appendChild(fb);
+  $("sc").textContent = `Benar: ${score}`;
+  $("next").textContent = idx + 1 < deck.length ? "Lanjut" : "Lihat hasil";
+  $("next").classList.remove("hide");
+  $("next").focus();
+}
+$("next").onclick = () => { idx++; idx < deck.length ? render() : finish(); };
+$("quit").onclick = () => answers.length ? finish() : show("setup");
+
+function finish() {
+  const n = answers.length, pct = Math.round(score / n * 100);
+  $("pct").textContent = pct + "%";
+  $("sum").textContent = `${score} benar dari ${n} soal dijawab. ` +
+    (pct >= 80 ? "Mantap, sudah siap ujian!" : pct >= 60 ? "Lumayan, pelajari lagi pembahasan di bawah." : "Ulangi modul yang skornya rendah, ya.");
+  const per = {};
+  answers.forEach(a => { per[a.q.m] = per[a.q.m] || [0, 0]; per[a.q.m][1]++; if (a.ok) per[a.q.m][0]++; });
+  $("permod").innerHTML = "<tr><th>Modul</th><th>Benar</th></tr>" +
+    Object.keys(per).sort((a, b) => a - b).map(m => `<tr><td>${MODULES[m]}</td><td>${per[m][0]} / ${per[m][1]}</td></tr>`).join("");
+  const wrong = answers.filter(a => !a.ok);
+  $("retryWrong").disabled = wrong.length === 0;
+  const rv = $("review"); rv.innerHTML = "";
+  if (!wrong.length) rv.innerHTML = '<p class="muted">Tidak ada jawaban salah. 🎉</p>';
+  wrong.forEach(a => {
+    const d = document.createElement("div"); d.className = "rev";
+    const add = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = txt; d.appendChild(e); };
+    add("span", "tag", MODULES[a.q.m]);
+    add("p", "", a.q.q);
+    add("div", "y", "Jawabanmu: " + a.chosen);
+    add("div", "c", "Jawaban benar: " + a.q.o[0]);
+    add("p", "muted", a.q.e);
+    rv.appendChild(d);
+  });
+  show("result");
+}
+$("retryWrong").onclick = () => begin(shuffle(answers.filter(a => !a.ok).map(a => a.q)));
+$("again").onclick = () => show("setup");
+</script>
+</body>
+</html>
