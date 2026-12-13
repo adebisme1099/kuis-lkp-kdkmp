@@ -1,14 +1,12 @@
-# Latihan LKP 1–10 · Pelatihan Manajer KDKMP
+# Latihan Uji Kompetensi Manajer KDKMP
 
-Situs latihan statis (tanpa build) untuk LKP 1–10. Setiap soal berdiri sendiri: dibuka dengan kasus singkat (nama koperasi dan angka baru), jadi peserta tidak perlu membuka LKP untuk memahaminya. Konsep dan cara kerjanya tetap mengacu pada LKP.
+Situs latihan statis (tanpa build) untuk uji kompetensi skema Manajer Koperasi Desa/Kelurahan Merah Putih, disusun per 4 Kelompok Pekerjaan.
 
 Mode:
-- Simulasi wawancara (72 kasus): pertanyaan terbuka, poin jawaban ideal, pertanyaan lanjutan asesor
-- Ringkasan: maksud dan tujuan tiap LKP serta kemampuan yang dilatih
-- Flashcard istilah (142 istilah): arti sederhana + contoh sehari-hari
-- Soal kasus (340 soal pilihan ganda dengan pembahasan)
-- Kuis istilah (284 soal: situasi → istilah)
-- Latihan hitung (52 jenis, angka acak setiap main)
-- Mode ujian bertimer (1 menit per soal)
+- Ujian PG asli: 30 soal, 30 menit, urutan dan opsi sesuai lembar ujian
+- Latihan PG per KP dengan kunci dan pembahasan
+- Esai (5), wawancara (10), wawancara portofolio (37) dengan poin jawaban ideal dan pertanyaan lanjutan
+- Ringkasan: unit kompetensi, materi yang diuji, produk portofolio tiap KP
+- Flashcard istilah, kuis istilah, latihan hitung (angka acak)
 
-File data: `data/m01.js`–`data/m10.js` (judul, tujuan, latih, soal, wawancara), `istilah.js` + `istilah2.js`, `hitung.js` + `hitung2.js`. Logika: `app.js`.
+Data: `exam/kp.js`, `exam/pg.js`, `exam/lisan.js`, `exam/porto.js`, `exam/istilah.js`, generator hitung di `hitung.js` + `hitung2.js`. Logika: `app.js`.

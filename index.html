@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Latihan LKP 1–10 · Pelatihan Manajer KDKMP</title>
-<meta name="description" content="Latihan LKP 1–10: soal kasus, istilah, flashcard, hitung dengan angka acak, simulasi wawancara, ringkasan, dan ujian bertimer.">
+<title>Latihan Uji Kompetensi Manajer KDKMP</title>
+<meta name="description" content="Latihan uji kompetensi Manajer KDKMP: 30 soal pilihan ganda dengan pembahasan, esai, wawancara, portofolio, istilah, dan hitung.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header><div class="w">
-  <h1>Latihan LKP 1–10</h1>
-  <p>Pelatihan Manajer KDKMP · Setiap soal berdiri sendiri dengan kasus dan angka baru · Fokus: paham cara mengisi LKP, bukan hafal angka</p>
+  <h1>Latihan Uji Kompetensi Manajer KDKMP</h1>
+  <p>Skema Manajer Koperasi Desa/Kelurahan Merah Putih · Pilihan ganda, esai, wawancara, dan portofolio · 4 Kelompok Pekerjaan</p>
 </div></header>
 
 <main>
   <!-- HOME -->
   <section id="home">
     <div class="card">
-      <h2>1. Pilih modul</h2>
+      <h2>1. Pilih Kelompok Pekerjaan (KP)</h2>
       <div class="mods" id="mods"></div>
       <div class="row">
         <button class="sec" id="all">Pilih semua</button>
@@ -27,16 +27,18 @@
     <div class="card">
       <h2>2. Pilih mode latihan</h2>
       <div class="modes">
-        <button class="mode" data-mode="wawancara"><span class="ic">🎤</span><b>Simulasi wawancara</b><small>Pertanyaan terbuka seperti asesor, lalu cek poin jawaban ideal dan pertanyaan lanjutan.</small></button>
-        <button class="mode" data-mode="ringkas"><span class="ic">🗂️</span><b>Ringkasan LKP</b><small>Maksud dan tujuan tiap LKP dibuat, serta kemampuan yang dilatih.</small></button>
-        <button class="mode" data-mode="flash"><span class="ic">🃏</span><b>Flashcard istilah</b><small>Kartu bolak-balik: arti sederhana plus contoh sehari-hari.</small></button>
-        <button class="mode" data-mode="soal"><span class="ic">✅</span><b>Soal kasus</b><small>Setiap soal punya cerita kasus sendiri dengan angka baru. Tidak perlu membuka LKP.</small></button>
-        <button class="mode" data-mode="istilah"><span class="ic">📖</span><b>Kuis istilah</b><small>Baca situasinya, lalu tebak istilah yang tepat.</small></button>
-        <button class="mode" data-mode="hitung"><span class="ic">🧮</span><b>Latihan hitung</b><small>Angka acak setiap kali main, jadi kamu melatih rumusnya.</small></button>
-        <button class="mode" data-mode="ujian"><span class="ic">⏱️</span><b>Mode ujian</b><small>Campuran semua jenis soal, 1 menit per soal, nilai di akhir.</small></button>
+        <button class="mode" data-mode="ujian"><span class="ic">⏱️</span><b>Ujian PG (30 soal · 30 menit)</b><small>Persis seperti lembar ujian tertulis: urutan dan opsi asli, nilai keluar di akhir.</small></button>
+        <button class="mode kpdep" data-mode="pg"><span class="ic">✅</span><b>Latihan PG + pembahasan</b><small>Soal ujian per Kelompok Pekerjaan, opsi diacak, langsung ada kunci dan alasannya.</small></button>
+        <button class="mode" data-mode="esai"><span class="ic">✍️</span><b>Esai (5 soal)</b><small>Tulis jawabanmu, lalu cek poin jawaban ideal.</small></button>
+        <button class="mode" data-mode="lisan"><span class="ic">🎤</span><b>Wawancara (10 soal)</b><small>Pertanyaan lisan asesor, poin jawaban ideal, dan pertanyaan lanjutan.</small></button>
+        <button class="mode kpdep" data-mode="porto"><span class="ic">📁</span><b>Wawancara portofolio</b><small>Pertanyaan "sesuai produk yang dibuat" untuk tiap KP.</small></button>
+        <button class="mode kpdep" data-mode="ringkas"><span class="ic">🗂️</span><b>Ringkasan ujian</b><small>Unit kompetensi, materi yang diuji, dan produk portofolio tiap KP.</small></button>
+        <button class="mode kpdep" data-mode="flash"><span class="ic">🃏</span><b>Flashcard istilah</b><small>HPP, ROP, planogram, RRAK, PHU, BOPO, MoU, dan lainnya.</small></button>
+        <button class="mode kpdep" data-mode="istilah"><span class="ic">📖</span><b>Kuis istilah</b><small>Baca situasinya, lalu tebak istilah yang tepat.</small></button>
+        <button class="mode kpdep" data-mode="hitung"><span class="ic">🧮</span><b>Latihan hitung</b><small>HPP, harga jual, ROP, selisih kas, BEP, dengan angka acak.</small></button>
       </div>
       <div class="row">
-        <label class="muted" for="count">Jumlah soal (untuk mode soal, istilah, hitung, ujian):</label>
+        <label class="muted" for="count">Jumlah soal (untuk kuis istilah dan hitung):</label>
         <select id="count">
           <option value="10">10</option>
           <option value="20" selected>20</option>
@@ -92,7 +94,7 @@
       <div class="bar"><i id="ivprog"></i></div>
       <span class="tag" id="ivtag"></span>
       <p class="q" id="ivq"></p>
-      <textarea id="ivans" rows="5" placeholder="Tulis atau ucapkan jawabanmu dulu (data → cara → hasil → keputusan → bukti/PIC)…"></textarea>
+      <textarea id="ivans" rows="5" placeholder="Tulis atau ucapkan jawabanmu dulu, baru buka poin jawaban…"></textarea>
       <div class="row">
         <button id="ivshow">Tampilkan poin jawaban</button>
         <button class="sec" id="ivquit">Selesai</button>
@@ -111,7 +113,7 @@
   <section id="rk" class="hide">
     <div class="card">
       <div class="row" style="margin-top:0;justify-content:space-between">
-        <h2 style="margin:0">Ringkasan: maksud & tujuan LKP</h2>
+        <h2 style="margin:0">Ringkasan uji kompetensi</h2>
         <button class="sec" data-home>Kembali ke menu</button>
       </div>
       <div id="rklist"></div>
@@ -137,21 +139,13 @@
     </div>
   </section>
 </main>
-<footer>Konsep soal mengacu pada LKP 1–10; nama koperasi dan angka dalam kasus bersifat ilustratif. Cocokkan kembali dengan modul resmi.</footer>
+<footer>Soal disalin dari lembar ujian untuk latihan; pembahasan dan poin jawaban adalah panduan belajar, bukan kunci resmi. Cocokkan kembali dengan materi pelatihan.</footer>
 
-<script src="data/_reg.js"></script>
-<script src="data/m01.js"></script>
-<script src="data/m02.js"></script>
-<script src="data/m03.js"></script>
-<script src="data/m04.js"></script>
-<script src="data/m05.js"></script>
-<script src="data/m06.js"></script>
-<script src="data/m07.js"></script>
-<script src="data/m08.js"></script>
-<script src="data/m09.js"></script>
-<script src="data/m10.js"></script>
-<script src="istilah.js"></script>
-<script src="istilah2.js"></script>
+<script src="exam/kp.js"></script>
+<script src="exam/pg.js"></script>
+<script src="exam/lisan.js"></script>
+<script src="exam/porto.js"></script>
+<script src="exam/istilah.js"></script>
 <script src="hitung.js"></script>
 <script src="hitung2.js"></script>
 <script src="app.js"></script>

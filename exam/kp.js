@@ -1,0 +1,31 @@
+// Struktur ujian sertifikasi Manajer Koperasi Desa/Kelurahan Merah Putih (KDKMP)
+const UNITS = {
+  1: ["K.64SPK14.001.2", "Melakukan Evaluasi Penerapan Prinsip-Prinsip Organisasi dan Manajemen Koperasi Simpan Pinjam/Unit Simpan Pinjam Koperasi (KSP/USP Koperasi)"],
+  2: ["G.46RKU00.032.1", "Menyusun Rencana Usaha Gerai Ritel"],
+  3: ["(kode lihat lembar soal)", "Menjalankan Operasional Gerai"],
+  4: ["G.46RKU00.017.1", "Mengelola Keuangan Gerai"],
+  5: ["G.46RKU00.013.1", "Melakukan Pembelian Barang Dagangan"],
+  6: ["G.46RKU00.014.1", "Mengelola Visual Merchandising"],
+  7: ["G.46RKU00.027.1", "Menggerakkan Tim Guna Pencapaian Target Penjualan"],
+  8: ["G.46RKU00.022.1", "Melakukan Aktivitas Pemasaran"],
+  9: ["K.64SPK14.003.2", "Melakukan Kerjasama Antar Koperasi dan Pihak Lain di Bidang Usaha"],
+  10: ["G.46RKU00.019.1 / 021.1", "Melakukan Aspek Keselamatan dan Kesehatan Kerja (K3) Gerai"],
+};
+const KP = {
+  1: { judul: "KP 1 · Penyusunan Rencana Usaha Gerai", unit: [1, 10, 2],
+    tujuan: "Menguji apakah calon manajer bisa menyusun rencana usaha gerai yang tetap berpijak pada jati diri koperasi: anggota sebagai pemilik sekaligus pengguna, keputusan demokratis, analisis SWOT yang benar, target jangka menengah yang terukur, sampai titik impas (BEP). K3 selalu ikut diuji.",
+    fokus: ["Dual identity anggota: pemilik modal sekaligus pelanggan", "Satu orang satu suara di rapat anggota", "SWOT: faktor internal (S/W) vs eksternal (O/T)", "Target strategis 3 tahun yang bertahap dan terukur", "Kepatuhan regulasi (UU Perkoperasian, KSP/USP) dan zonasi usaha", "Lini bisnis, alokasi SDM dan anggaran, pembagian SHU", "Kehati-hatian dan pencatatan akurat, BEP"],
+    produk: ["Dokumen Rencana Usaha Gerai Ritel (profil, analisis SWOT, rencana usaha, target, anggaran)", "Perhitungan Break Even Point (BEP)"] },
+  2: { judul: "KP 2 · Pelaksanaan Operasional Gerai", unit: [1, 10, 5, 3, 6],
+    tujuan: "Menguji kemampuan menjalankan gerai sehari-hari: menetapkan harga dari HPP, menangani selisih kas, melayani dengan 3S, memilih pemasok dengan total biaya, mengatur modal dan jenis barang (fast/slow moving), menangani barang kedaluwarsa, merencanakan stok dengan buffer, mengatur rak (planogram) dan mengenali hazard di gerai.",
+    fokus: ["Harga jual = HPP presisi + margin wajar, tetap kompetitif", "Pemasok dipilih dari total cost dan keandalan, bukan harga termurah", "Prioritas fast moving, batasi slow moving", "Barang kedaluwarsa: pisahkan, catat afkir/retur, clearance/retur", "Stok minimal + buffer stock, ROP dan safety stock", "Visual merchandising: ukuran kemasan sesuai rak, facing, eye-level", "Hazard fisik/kimia, layout segregation, spill kit"],
+    produk: ["Dokumen Rencana Pembelian Barang Dagangan", "Dokumen Program Event dan Non Event, Program Peningkatan Nilai Belanja Pelanggan", "Rencana Evaluasi Kinerja Promosi dan Kunjungan/Belanja Pelanggan", "Dokumen Rencana Evaluasi Operasional Gerai: KPI pengelola gerai, form evaluasi bulanan, sales omzet, APC, biaya operasional, margin, DSI"] },
+  3: { judul: "KP 3 · Pengelolaan Keuangan Gerai", unit: [1, 10, 4],
+    tujuan: "Menguji kehati-hatian mengelola uang gerai: setiap transaksi punya dasar dan bukti sah, prinsip mengenal anggota, penanganan selisih kas dengan manajemen risiko, pencatatan lengkap dan dapat ditelusuri, rencana kas, closing day, dan pemakaian laporan keuangan untuk mengambil keputusan.",
+    fokus: ["Setiap penerimaan/pengeluaran punya dasar dan bukti sah", "Mengenal anggota: identitas, profil, pola transaksi", "Selisih kas: identifikasi penyebab, nilai risiko, kendalikan, dokumentasikan", "Pencatatan lengkap, tertib, akurat, dapat ditelusuri", "Rencana keuangan: penerimaan, pengeluaran, kebutuhan kas, arus kas", "Closing day: catat transaksi tertinggal sesuai bukti, verifikasi ulang", "Laporan keuangan sebagai dasar keputusan"],
+    produk: ["Dokumen RRAK Gerai", "Kas Awal Harian Gerai", "Buku Arus Kas Harian", "Dokumen Arus Kas (pengeluaran: biaya operasional, HPP, beban pokok dan beban lainnya, saldo akhir)", "Laporan PHU: partisipasi bruto anggota, non-anggota dan total penerimaan; beban operasional dan beban lainnya; SHU"] },
+  4: { judul: "KP 4 · Pemasaran & Kerja Sama Antar Koperasi", unit: [1, 10, 8, 7, 9],
+    tujuan: "Menguji kemampuan menyusun dan menjalankan promosi yang sesuai rencana usaha, menggerakkan tim mencapai target, menganalisis bila target meleset, memastikan logistik promosi siap, serta menyusun kerja sama yang saling menguntungkan dengan koperasi atau pihak lain.",
+    fokus: ["Promosi disesuaikan rencana usaha, target pasar, kondisi usaha", "Target meleset: analisis penyebab, tindakan korektif", "Materi promosi harus tersedia sebelum promosi dimulai", "Isi naskah kerja sama: tujuan, ruang lingkup, hak-kewajiban, jangka waktu, manfaat, risiko, penyelesaian sengketa", "Kerja sama disusun dari tujuan koperasi, kebutuhan mitra, manfaat bersama, risiko, kemampuan masing-masing", "Motivasi tim, insentif non-finansial, pelatihan up-selling/cross-selling"],
+    produk: ["Dokumen Rencana Strategi Pemasaran Gerai", "Dokumen Proposal Kerja Sama dengan Koperasi atau Pihak Lain: usulan skema kemitraan, proyeksi manfaat bersama, rencana tindak lanjut (presentasi, survei, penyusunan MoU), nara hubung PIC, penutup"] },
+};
