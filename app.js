@@ -1,0 +1,222 @@
+const $ = id => document.getElementById(id);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const L = "ABCD";
+const KIND = { soal: "Konsep & kasus", istilah: "Istilah", hitung: "Hitung" };
+
+// ---------------- Home ----------------
+$("mods").innerHTML = Object.entries(MODULES).map(([m, t]) =>
+  `<label><input type="checkbox" value="${m}" checked> ${t}</label>`).join("");
+const selected = () => [...document.querySelectorAll("#mods input:checked")].map(i => +i.value);
+function updAvail() {
+  const s = selected();
+  const nq = QUESTIONS.filter(q => s.includes(q.m)).length, nt = TERMS.filter(t => s.includes(t.m)).length;
+  const ni = s.reduce((a, m) => a + GUIDE[m].tanya.length, 0), ng = GENERATORS.filter(g => s.includes(g.m)).length;
+  $("avail").textContent = s.length ? `Tersedia: ${nq} soal konsep, ${nt} istilah, ${ng} jenis soal hitung (angka acak), ${ni} pertanyaan wawancara.` : "Pilih minimal satu modul.";
+  document.querySelectorAll(".mode").forEach(b => b.disabled = !s.length);
+}
+$("mods").addEventListener("change", updAvail);
+$("all").onclick = () => { document.querySelectorAll("#mods input").forEach(i => i.checked = true); updAvail(); };
+$("none").onclick = () => { document.querySelectorAll("#mods input").forEach(i => i.checked = false); updAvail(); };
+updAvail();
+
+const SECTIONS = ["home", "quiz", "result", "iv", "rk"];
+function show(id) { SECTIONS.forEach(s => $(s).classList.toggle("hide", s !== id)); window.scrollTo(0, 0); }
+document.querySelectorAll("[data-home]").forEach(b => b.onclick = () => { stopTimer(); show("home"); });
+
+document.querySelectorAll(".mode").forEach(b => b.onclick = () => {
+  const mode = b.dataset.mode, s = selected(), n = +$("count").value;
+  if (mode === "soal") startQuiz(shuffle(QUESTIONS.filter(q => s.includes(q.m))).slice(0, n).map(q => ({ ...q, kind: "soal" })));
+  else if (mode === "istilah") startQuiz(termQs(s, n));
+  else if (mode === "hitung") startQuiz(makeCalc(s, n).map(q => ({ ...q, kind: "hitung" })));
+  else if (mode === "ujian") startExam(s, n);
+  else if (mode === "wawancara") startIv(s);
+  else if (mode === "ringkas") startRk(s);
+});
+
+// ---------------- Term questions ----------------
+function termQs(mods, n) {
+  const pool = TERMS.filter(t => mods.includes(t.m));
+  return shuffle(pool).slice(0, n).map(t => {
+    const same = shuffle(TERMS.filter(x => x !== t && x.m === t.m)), other = shuffle(TERMS.filter(x => x !== t && x.m !== t.m));
+    const wrong = same.slice(0, 2).concat(other).slice(0, 3);
+    const defToTerm = Math.random() < 0.6;
+    return defToTerm
+      ? { m: t.m, kind: "istilah", q: `Istilah yang tepat untuk pengertian berikut:\n“${t.d}”`, o: [t.t, ...wrong.map(w => w.t)], e: `${t.t}: ${t.d} Di LKP: ${t.k}` }
+      : { m: t.m, kind: "istilah", q: `Apa arti istilah “${t.t}”?`, o: [t.d, ...wrong.map(w => w.d)], e: `Di LKP: ${t.k}` };
+  });
+}
+
+// ---------------- Quiz engine ----------------
+let deck = [], idx = 0, score = 0, answers = [], exam = false, timerId = null, deadline = 0;
+
+function startQuiz(items, isExam = false, seconds = 0) {
+  if (!items.length) { alert("Belum ada soal untuk modul yang dipilih."); return; }
+  deck = items.map(q => ({ ...q, opts: shuffle(q.o.map((t, i) => ({ t, ok: i === 0 }))) }));
+  idx = 0; score = 0; answers = []; exam = isExam;
+  $("sc").classList.toggle("hide", exam);
+  $("timer").classList.toggle("hide", !exam);
+  if (exam) { deadline = Date.now() + seconds * 1000; tick(); timerId = setInterval(tick, 500); }
+  show("quiz"); render();
+}
+function startExam(mods, n) {
+  const nS = Math.round(n * 0.5), nT = Math.round(n * 0.25), nH = n - nS - nT;
+  const items = shuffle([
+    ...shuffle(QUESTIONS.filter(q => mods.includes(q.m))).slice(0, nS).map(q => ({ ...q, kind: "soal" })),
+    ...termQs(mods, nT),
+    ...makeCalc(mods, nH).map(q => ({ ...q, kind: "hitung" })),
+  ]);
+  startQuiz(items, true, items.length * 60);
+}
+function stopTimer() { if (timerId) clearInterval(timerId); timerId = null; }
+function tick() {
+  const left = Math.max(0, Math.round((deadline - Date.now()) / 1000));
+  $("timer").textContent = `⏱ ${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`;
+  if (left <= 0) { stopTimer(); finish(true); }
+}
+
+function render() {
+  const q = deck[idx];
+  $("pos").textContent = `Soal ${idx + 1} dari ${deck.length}`;
+  $("sc").textContent = `Benar: ${score}`;
+  $("prog").style.width = (idx / deck.length * 100) + "%";
+  $("mtag").textContent = `${MODULES[q.m]} · ${KIND[q.kind] || ""}`;
+  $("qtext").textContent = q.q;
+  $("fb").innerHTML = "";
+  $("next").classList.add("hide");
+  $("opts").innerHTML = "";
+  q.opts.forEach((o, i) => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.innerHTML = `<b>${L[i]}.</b> `;
+    b.appendChild(document.createTextNode(o.t));
+    b.onclick = () => choose(i);
+    $("opts").appendChild(b);
+  });
+}
+
+function choose(i) {
+  const q = deck[idx], ok = q.opts[i].ok;
+  const btns = $("opts").querySelectorAll("button");
+  btns.forEach(b => b.disabled = true);
+  if (ok) score++;
+  answers.push({ q, chosen: q.opts[i].t, ok });
+  if (exam) { btns[i].classList.add("sel"); setTimeout(advance, 250); return; }
+  btns.forEach((b, k) => { if (q.opts[k].ok) b.classList.add("ok"); });
+  if (!ok) btns[i].classList.add("bad");
+  const fb = document.createElement("div");
+  fb.className = "fb " + (ok ? "ok" : "bad");
+  fb.innerHTML = `<strong>${ok ? "Benar!" : "Belum tepat."}</strong> `;
+  fb.appendChild(document.createTextNode(q.e));
+  $("fb").appendChild(fb);
+  $("sc").textContent = `Benar: ${score}`;
+  $("next").textContent = idx + 1 < deck.length ? "Lanjut" : "Lihat hasil";
+  $("next").classList.remove("hide");
+  $("next").focus();
+}
+function advance() { idx++; idx < deck.length ? render() : finish(); }
+$("next").onclick = advance;
+$("quit").onclick = () => answers.length ? finish() : (stopTimer(), show("home"));
+
+function finish(timeUp = false) {
+  stopTimer();
+  if (exam) for (let k = answers.length; k < deck.length; k++) answers.push({ q: deck[k], chosen: "(tidak dijawab)", ok: false });
+  const n = answers.length, pct = Math.round(score / n * 100);
+  $("rtitle").textContent = exam ? (timeUp ? "Waktu habis! Hasil ujian" : "Hasil ujian") : "Hasil";
+  $("pct").textContent = pct + "%";
+  $("sum").textContent = `${score} benar dari ${n} soal. ` +
+    (pct >= 80 ? "Mantap, sudah siap!" : pct >= 60 ? "Lumayan, pelajari pembahasan di bawah." : "Ulangi modul yang skornya rendah, lalu coba lagi.");
+  const per = {};
+  answers.forEach(a => { per[a.q.m] = per[a.q.m] || [0, 0]; per[a.q.m][1]++; if (a.ok) per[a.q.m][0]++; });
+  $("permod").innerHTML = "<tr><th>Modul</th><th>Benar</th></tr>" +
+    Object.keys(per).sort((a, b) => a - b).map(m => `<tr><td>${MODULES[m]}</td><td>${per[m][0]} / ${per[m][1]}</td></tr>`).join("");
+  const wrong = answers.filter(a => !a.ok);
+  $("retryWrong").disabled = wrong.length === 0;
+  const rv = $("review"); rv.innerHTML = "";
+  if (!wrong.length) rv.innerHTML = '<p class="muted">Tidak ada jawaban salah. 🎉</p>';
+  wrong.forEach(a => {
+    const d = document.createElement("div"); d.className = "rev";
+    const add = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = txt; d.appendChild(e); };
+    add("span", "tag", `${MODULES[a.q.m]} · ${KIND[a.q.kind] || ""}`);
+    add("p", "", a.q.q);
+    add("div", "y", "Jawabanmu: " + a.chosen);
+    add("div", "c", "Jawaban benar: " + a.q.o[0]);
+    add("p", "muted", a.q.e);
+    rv.appendChild(d);
+  });
+  show("result");
+}
+$("retryWrong").onclick = () => startQuiz(shuffle(answers.filter(a => !a.ok).map(a => a.q)));
+
+// ---------------- Interview simulation ----------------
+let ivDeck = [], ivIdx = 0, ivGot = 0, ivTot = 0;
+function startIv(mods) {
+  ivDeck = shuffle(mods.flatMap(m => GUIDE[m].tanya.map(t => ({ ...t, m }))));
+  ivIdx = 0; ivGot = 0; ivTot = 0;
+  show("iv"); ivRender();
+}
+function ivRender() {
+  const t = ivDeck[ivIdx];
+  $("ivpos").textContent = `Pertanyaan ${ivIdx + 1} dari ${ivDeck.length}`;
+  $("ivsc").textContent = ivTot ? `Poin tersebut: ${ivGot}/${ivTot}` : "";
+  $("ivprog").style.width = (ivIdx / ivDeck.length * 100) + "%";
+  $("ivtag").textContent = MODULES[t.m];
+  $("ivq").textContent = t.q;
+  $("ivans").value = "";
+  $("ivkey").classList.add("hide");
+  $("ivshow").classList.remove("hide");
+  $("ivpoin").innerHTML = ""; $("ivlanjut").innerHTML = "";
+  t.poin.forEach(p => {
+    const l = document.createElement("label"); l.className = "poin";
+    const c = document.createElement("input"); c.type = "checkbox";
+    l.appendChild(c); l.appendChild(document.createTextNode(p));
+    $("ivpoin").appendChild(l);
+  });
+  t.lanjut.forEach(p => { const li = document.createElement("li"); li.textContent = p; $("ivlanjut").appendChild(li); });
+  $("ivans").focus();
+}
+$("ivshow").onclick = () => { $("ivkey").classList.remove("hide"); $("ivshow").classList.add("hide"); };
+function ivTally() {
+  if ($("ivkey").classList.contains("hide")) return;
+  ivGot += $("ivpoin").querySelectorAll("input:checked").length;
+  ivTot += ivDeck[ivIdx].poin.length;
+}
+$("ivnext").onclick = () => { ivTally(); ivIdx++; ivIdx < ivDeck.length ? ivRender() : ivDone(); };
+$("ivquit").onclick = () => { ivTally(); ivDone(); };
+function ivDone() {
+  const p = ivTot ? Math.round(ivGot / ivTot * 100) : 0;
+  $("rtitle").textContent = "Hasil simulasi wawancara";
+  $("pct").textContent = ivTot ? p + "%" : "–";
+  $("sum").textContent = ivTot ? `Kamu menyebut ${ivGot} dari ${ivTot} poin kunci. ${p >= 75 ? "Jawabanmu sudah lengkap." : "Latih lagi bagian yang poinnya sering terlewat, terutama bukti, PIC, dan alasan keputusan."}` : "Belum ada pertanyaan yang dinilai.";
+  $("permod").innerHTML = ""; $("review").innerHTML = '<p class="muted">Pada simulasi wawancara, ulangi pertanyaan yang sama sambil mencoba menjawab pertanyaan lanjutan asesor.</p>';
+  $("retryWrong").disabled = true;
+  show("result");
+}
+
+// ---------------- Summary + flashcards ----------------
+let fc = [], fIdx = 0, fBack = false;
+function startRk(mods) {
+  $("rklist").innerHTML = "";
+  mods.forEach(m => {
+    const d = document.createElement("div"); d.className = "rkmod";
+    const h = document.createElement("h3"); h.textContent = MODULES[m]; d.appendChild(h);
+    const ol = document.createElement("ol");
+    GUIDE[m].ringkas.forEach(s => { const li = document.createElement("li"); li.textContent = s; ol.appendChild(li); });
+    d.appendChild(ol); $("rklist").appendChild(d);
+  });
+  fc = TERMS.filter(t => mods.includes(t.m)); fIdx = 0; fBack = false;
+  show("rk"); fRender();
+}
+function fRender() {
+  const t = fc[fIdx], f = $("flash");
+  f.classList.toggle("back", fBack); f.innerHTML = "";
+  if (!t) return;
+  const add = (cls, txt) => { const e = document.createElement("div"); e.className = cls; e.textContent = txt; f.appendChild(e); };
+  if (!fBack) { add("term", t.t); add("ctx", MODULES[t.m]); }
+  else { add("def", t.d); add("ctx", "Di LKP: " + t.k); }
+  $("fpos").textContent = `${fIdx + 1} / ${fc.length}`;
+}
+$("flash").onclick = () => { fBack = !fBack; fRender(); };
+$("flash").onkeydown = e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); fBack = !fBack; fRender(); } };
+$("fnext").onclick = () => { fIdx = (fIdx + 1) % fc.length; fBack = false; fRender(); };
+$("fprev").onclick = () => { fIdx = (fIdx - 1 + fc.length) % fc.length; fBack = false; fRender(); };
+$("fshuf").onclick = () => { fc = shuffle(fc); fIdx = 0; fBack = false; fRender(); };
