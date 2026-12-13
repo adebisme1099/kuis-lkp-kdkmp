@@ -1,7 +1,12 @@
 const $ = id => document.getElementById(id);
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const L = "ABCD";
-const KIND = { soal: "Konsep & kasus", istilah: "Istilah", hitung: "Hitung" };
+const KIND = { soal: "Kasus konsep", istilah: "Istilah", hitung: "Hitung" };
+const MODULES = {}, QUESTIONS = [];
+Object.keys(MODS).map(Number).sort((a, b) => a - b).forEach(m => {
+  MODULES[m] = MODS[m].judul;
+  MODS[m].soal.forEach(q => QUESTIONS.push({ ...q, m }));
+});
 
 // ---------------- Home ----------------
 $("mods").innerHTML = Object.entries(MODULES).map(([m, t]) =>
@@ -9,9 +14,10 @@ $("mods").innerHTML = Object.entries(MODULES).map(([m, t]) =>
 const selected = () => [...document.querySelectorAll("#mods input:checked")].map(i => +i.value);
 function updAvail() {
   const s = selected();
-  const nq = QUESTIONS.filter(q => s.includes(q.m)).length, nt = TERMS.filter(t => s.includes(t.m)).length;
-  const ni = s.reduce((a, m) => a + GUIDE[m].tanya.length, 0), ng = GENERATORS.filter(g => s.includes(g.m)).length;
-  $("avail").textContent = s.length ? `Tersedia: ${nq} soal konsep, ${nt} istilah, ${ng} jenis soal hitung (angka acak), ${ni} pertanyaan wawancara.` : "Pilih minimal satu modul.";
+  const nq = QUESTIONS.filter(q => s.includes(q.m)).length, ts = TERMS.filter(t => s.includes(t.m));
+  const ni = s.reduce((a, m) => a + MODS[m].wawancara.length, 0), ng = GENERATORS.filter(g => s.includes(g.m)).length;
+  const nk = ts.reduce((a, t) => a + t.s.length, 0);
+  $("avail").textContent = s.length ? `Tersedia: ${nq} soal kasus, ${ni} kasus wawancara, ${ts.length} flashcard istilah, ${nk} soal istilah, ${ng} jenis soal hitung (angka acak).` : "Pilih minimal satu modul.";
   document.querySelectorAll(".mode").forEach(b => b.disabled = !s.length);
 }
 $("mods").addEventListener("change", updAvail);
@@ -19,7 +25,7 @@ $("all").onclick = () => { document.querySelectorAll("#mods input").forEach(i =>
 $("none").onclick = () => { document.querySelectorAll("#mods input").forEach(i => i.checked = false); updAvail(); };
 updAvail();
 
-const SECTIONS = ["home", "quiz", "result", "iv", "rk"];
+const SECTIONS = ["home", "quiz", "result", "iv", "rk", "fc"];
 function show(id) { SECTIONS.forEach(s => $(s).classList.toggle("hide", s !== id)); window.scrollTo(0, 0); }
 document.querySelectorAll("[data-home]").forEach(b => b.onclick = () => { stopTimer(); show("home"); });
 
@@ -31,18 +37,17 @@ document.querySelectorAll(".mode").forEach(b => b.onclick = () => {
   else if (mode === "ujian") startExam(s, n);
   else if (mode === "wawancara") startIv(s);
   else if (mode === "ringkas") startRk(s);
+  else if (mode === "flash") startFc(s);
 });
 
-// ---------------- Term questions ----------------
+// ---------------- Term questions (skenario → istilah) ----------------
 function termQs(mods, n) {
-  const pool = TERMS.filter(t => mods.includes(t.m));
-  return shuffle(pool).slice(0, n).map(t => {
+  const pool = TERMS.filter(t => mods.includes(t.m)).flatMap(t => t.s.map(sc => ({ t, sc })));
+  return shuffle(pool).slice(0, n).map(({ t, sc }) => {
     const same = shuffle(TERMS.filter(x => x !== t && x.m === t.m)), other = shuffle(TERMS.filter(x => x !== t && x.m !== t.m));
     const wrong = same.slice(0, 2).concat(other).slice(0, 3);
-    const defToTerm = Math.random() < 0.6;
-    return defToTerm
-      ? { m: t.m, kind: "istilah", q: `Istilah yang tepat untuk pengertian berikut:\n“${t.d}”`, o: [t.t, ...wrong.map(w => w.t)], e: `${t.t}: ${t.d} Di LKP: ${t.k}` }
-      : { m: t.m, kind: "istilah", q: `Apa arti istilah “${t.t}”?`, o: [t.d, ...wrong.map(w => w.d)], e: `Di LKP: ${t.k}` };
+    return { m: t.m, kind: "istilah", q: `Situasi:\n“${sc}”\n\nIstilah yang paling tepat untuk situasi ini adalah…`,
+      o: [t.t, ...wrong.map(w => w.t)], e: `${t.t}: ${t.d} Contoh: ${t.x}` };
   });
 }
 
@@ -150,7 +155,7 @@ $("retryWrong").onclick = () => startQuiz(shuffle(answers.filter(a => !a.ok).map
 // ---------------- Interview simulation ----------------
 let ivDeck = [], ivIdx = 0, ivGot = 0, ivTot = 0;
 function startIv(mods) {
-  ivDeck = shuffle(mods.flatMap(m => GUIDE[m].tanya.map(t => ({ ...t, m }))));
+  ivDeck = shuffle(mods.flatMap(m => MODS[m].wawancara.map(t => ({ ...t, m }))));
   ivIdx = 0; ivGot = 0; ivTot = 0;
   show("iv"); ivRender();
 }
@@ -192,19 +197,27 @@ function ivDone() {
   show("result");
 }
 
-// ---------------- Summary + flashcards ----------------
-let fc = [], fIdx = 0, fBack = false;
+// ---------------- Ringkasan: maksud & tujuan tiap LKP ----------------
 function startRk(mods) {
   $("rklist").innerHTML = "";
   mods.forEach(m => {
     const d = document.createElement("div"); d.className = "rkmod";
-    const h = document.createElement("h3"); h.textContent = MODULES[m]; d.appendChild(h);
-    const ol = document.createElement("ol");
-    GUIDE[m].ringkas.forEach(s => { const li = document.createElement("li"); li.textContent = s; ol.appendChild(li); });
-    d.appendChild(ol); $("rklist").appendChild(d);
+    const add = (tag, txt, cls) => { const e = document.createElement(tag); e.textContent = txt; if (cls) e.className = cls; d.appendChild(e); return e; };
+    add("h3", MODULES[m]);
+    add("p", MODS[m].tujuan);
+    add("p", "Yang dilatih di LKP ini:", "muted");
+    const ul = document.createElement("ul");
+    MODS[m].latih.forEach(s => { const li = document.createElement("li"); li.textContent = s; ul.appendChild(li); });
+    d.appendChild(ul); $("rklist").appendChild(d);
   });
+  show("rk");
+}
+
+// ---------------- Flashcard istilah ----------------
+let fc = [], fIdx = 0, fBack = false;
+function startFc(mods) {
   fc = TERMS.filter(t => mods.includes(t.m)); fIdx = 0; fBack = false;
-  show("rk"); fRender();
+  show("fc"); fRender();
 }
 function fRender() {
   const t = fc[fIdx], f = $("flash");
@@ -212,7 +225,7 @@ function fRender() {
   if (!t) return;
   const add = (cls, txt) => { const e = document.createElement("div"); e.className = cls; e.textContent = txt; f.appendChild(e); };
   if (!fBack) { add("term", t.t); add("ctx", MODULES[t.m]); }
-  else { add("def", t.d); add("ctx", "Di LKP: " + t.k); }
+  else { add("def", t.d); add("ex", "Contoh: " + t.x); add("ctx", t.t); }
   $("fpos").textContent = `${fIdx + 1} / ${fc.length}`;
 }
 $("flash").onclick = () => { fBack = !fBack; fRender(); };

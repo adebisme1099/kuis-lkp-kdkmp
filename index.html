@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Latihan LKP 1–10 · Pelatihan Manajer KDKMP</title>
-<meta name="description" content="Latihan LKP 1–10: soal konsep, istilah, hitung dengan angka acak, simulasi wawancara, ringkasan, dan ujian bertimer. Kasus simulasi KDKMP Suka Maju.">
+<meta name="description" content="Latihan LKP 1–10: soal kasus, istilah, flashcard, hitung dengan angka acak, simulasi wawancara, ringkasan, dan ujian bertimer.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header><div class="w">
   <h1>Latihan LKP 1–10</h1>
-  <p>Pelatihan Manajer KDKMP · Kasus simulasi KDKMP Suka Maju · Fokus: paham cara mengisi, bukan hafal angka</p>
+  <p>Pelatihan Manajer KDKMP · Setiap soal berdiri sendiri dengan kasus dan angka baru · Fokus: paham cara mengisi LKP, bukan hafal angka</p>
 </div></header>
 
 <main>
@@ -28,9 +28,10 @@
       <h2>2. Pilih mode latihan</h2>
       <div class="modes">
         <button class="mode" data-mode="wawancara"><span class="ic">🎤</span><b>Simulasi wawancara</b><small>Pertanyaan terbuka seperti asesor, lalu cek poin jawaban ideal dan pertanyaan lanjutan.</small></button>
-        <button class="mode" data-mode="ringkas"><span class="ic">🗂️</span><b>Ringkasan & flashcard</b><small>Langkah cara mengisi tiap LKP dan kartu istilah bolak-balik.</small></button>
-        <button class="mode" data-mode="soal"><span class="ic">✅</span><b>Soal konsep & kasus</b><small>Pilihan ganda tentang cara, alasan, dan keputusan di LKP.</small></button>
-        <button class="mode" data-mode="istilah"><span class="ic">📖</span><b>Kuis istilah</b><small>ROP, BEP, DSCR, KRI, HIRADC, CALK, ROAS, dan lainnya.</small></button>
+        <button class="mode" data-mode="ringkas"><span class="ic">🗂️</span><b>Ringkasan LKP</b><small>Maksud dan tujuan tiap LKP dibuat, serta kemampuan yang dilatih.</small></button>
+        <button class="mode" data-mode="flash"><span class="ic">🃏</span><b>Flashcard istilah</b><small>Kartu bolak-balik: arti sederhana plus contoh sehari-hari.</small></button>
+        <button class="mode" data-mode="soal"><span class="ic">✅</span><b>Soal kasus</b><small>Setiap soal punya cerita kasus sendiri dengan angka baru. Tidak perlu membuka LKP.</small></button>
+        <button class="mode" data-mode="istilah"><span class="ic">📖</span><b>Kuis istilah</b><small>Baca situasinya, lalu tebak istilah yang tepat.</small></button>
         <button class="mode" data-mode="hitung"><span class="ic">🧮</span><b>Latihan hitung</b><small>Angka acak setiap kali main, jadi kamu melatih rumusnya.</small></button>
         <button class="mode" data-mode="ujian"><span class="ic">⏱️</span><b>Mode ujian</b><small>Campuran semua jenis soal, 1 menit per soal, nilai di akhir.</small></button>
       </div>
@@ -106,16 +107,24 @@
     </div>
   </section>
 
-  <!-- SUMMARY + FLASHCARDS -->
+  <!-- RINGKASAN -->
   <section id="rk" class="hide">
     <div class="card">
       <div class="row" style="margin-top:0;justify-content:space-between">
-        <h2 style="margin:0">Ringkasan cara mengisi</h2>
+        <h2 style="margin:0">Ringkasan: maksud & tujuan LKP</h2>
         <button class="sec" data-home>Kembali ke menu</button>
       </div>
       <div id="rklist"></div>
     </div>
+  </section>
+
+  <!-- FLASHCARDS -->
+  <section id="fc" class="hide">
     <div class="card">
+      <div class="row" style="margin-top:0;justify-content:space-between">
+        <h2 style="margin:0">Flashcard istilah</h2>
+        <button class="sec" data-home>Kembali ke menu</button>
+      </div>
       <h2>Flashcard istilah</h2>
       <p class="muted">Klik kartu untuk membalik. Coba jelaskan istilahnya dulu sebelum membalik.</p>
       <div id="flash" class="flash" tabindex="0"></div>
@@ -128,12 +137,23 @@
     </div>
   </section>
 </main>
-<footer>Materi latihan disusun dari jawaban LKP kasus simulasi; angka bersifat ilustratif. Cocokkan kembali dengan modul resmi.</footer>
+<footer>Konsep soal mengacu pada LKP 1–10; nama koperasi dan angka dalam kasus bersifat ilustratif. Cocokkan kembali dengan modul resmi.</footer>
 
-<script src="questions.js"></script>
+<script src="data/_reg.js"></script>
+<script src="data/m01.js"></script>
+<script src="data/m02.js"></script>
+<script src="data/m03.js"></script>
+<script src="data/m04.js"></script>
+<script src="data/m05.js"></script>
+<script src="data/m06.js"></script>
+<script src="data/m07.js"></script>
+<script src="data/m08.js"></script>
+<script src="data/m09.js"></script>
+<script src="data/m10.js"></script>
 <script src="istilah.js"></script>
+<script src="istilah2.js"></script>
 <script src="hitung.js"></script>
-<script src="wawancara.js"></script>
+<script src="hitung2.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -59,6 +59,7 @@ ul{padding-left:20px;margin:6px 0}
 .flash.back{background:#fffaf0;border-color:#f0dfb8}
 .flash .term{font-size:1.5rem;font-weight:800}
 .flash .def{font-size:1rem}
+.flash .ex{font-size:.95rem;margin-top:12px;padding:10px 12px;background:#fff;border:1px dashed #e2cf9f;border-radius:10px;text-align:left}
 .flash .ctx{font-size:.86rem;color:var(--muted);margin-top:10px}
 footer{text-align:center;color:var(--muted);font-size:.8rem;padding:10px}
 .hide{display:none!important}
