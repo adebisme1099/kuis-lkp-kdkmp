@@ -23,7 +23,7 @@ const GENERATORS = [
     const rop = Math.ceil(daily * L + ss);
     return { q: `Penjualan gula 3 minggu: ${w.join(", ")} kg. Gerai buka 7 hari/minggu, lead time ${L} hari, safety stock ${ss} kg. Berapa ROP (bulat ke atas)?`,
       o: opts(`${rop} kg`, [`${Math.ceil(daily * L)} kg`, `${Math.ceil(avg * L + ss)} kg`, `${Math.ceil((daily + ss) * L)} kg`], k => `${rop + k} kg`),
-      e: `Rata-rata = ${w.join(" + ")} ÷ 3 = ${fmt(avg, 2)} kg/minggu → harian ${fmt(avg, 2)} ÷ 7 = ${fmt(daily, 2)} kg. ROP = (${fmt(daily, 2)} × ${L}) + ${ss} = ${fmt(daily * L + ss, 2)} → ${rop} kg. Kesalahan umum: lupa safety stock, atau memakai angka mingguan bukan harian.` };
+      e: `Rata-rata = (${w.join(" + ")}) ÷ 3 = ${fmt(avg, 2)} kg/minggu → harian ${fmt(avg, 2)} ÷ 7 = ${fmt(daily, 2)} kg. ROP = (${fmt(daily, 2)} × ${L}) + ${ss} = ${fmt(daily * L + ss, 2)} → ${rop} kg. Kesalahan umum: lupa safety stock, atau memakai angka mingguan bukan harian.` };
   }},
   // ---------- LKP 3: kuantitas pesanan ----------
   { m: 3, name: "Kuantitas pesan", gen() {
@@ -35,11 +35,11 @@ const GENERATORS = [
   }},
   // ---------- LKP 3: shrinkage ----------
   { m: 3, name: "Shrinkage", gen() {
-    const a = rnd(30, 80), t = rnd(10, 40), j = rnd(20, a + t - 10), sys = a + t - j, d = rnd(1, 4), fis = sys - d;
-    const s = d / sys;
+    const a = rnd(60, 300, 10), t = rnd(20, 120, 10), j = rnd(30, a + t - 40), sys = a + t - j, d = rnd(1, 4), fis = sys - d;
+    const s = d / sys, st = s <= 0.01 ? "dalam batas" : "di atas batas", st2 = st === "dalam batas" ? "di atas batas" : "dalam batas";
     return { q: `Stok awal ${a}, diterima ${t}, terjual ${j}, hitung fisik ${fis}. Berapa shrinkage dan statusnya (batas ≤1%)?`,
-      o: opts(`${pct(s)} – di atas batas`, [`${pct(d / fis)} – di atas batas`, `${pct(d / a)} – di atas batas`, `${pct(s)} – dalam batas`]),
-      e: `Stok sistem = ${a} + ${t} − ${j} = ${sys}. Selisih = ${fis} − ${sys} = −${d}. Shrinkage = ${d} ÷ ${sys} = ${pct(s)} > 1%. Pembaginya stok SISTEM, bukan fisik atau stok awal.` };
+      o: opts(`${pct(s, 2)} – ${st}`, [`${pct(s, 2)} – ${st2}`, `${pct(d / fis, 2)} – ${st}`, `${pct(d / a, 2)} – ${st}`, `${pct(d / (a + t), 2)} – ${st}`], k => `${pct(s * (1 + k / 3), 2)} – ${st}`),
+      e: `Stok sistem = ${a} + ${t} − ${j} = ${sys}. Selisih = ${fis} − ${sys} = −${d}. Shrinkage = ${d} ÷ ${sys} = ${pct(s, 2)} → ${st} (batas 1%). Pembaginya stok SISTEM, bukan fisik atau stok awal.` };
   }},
   // ---------- LKP 3 / 10: ketersediaan ----------
   { m: 3, name: "Ketersediaan aset", gen() {

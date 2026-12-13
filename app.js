@@ -49,8 +49,8 @@ const pgItem = q => ({ m: q.kp, kind: "pg", q: q.q, ref: `Soal ${q.n} · ${q.ek}
 
 document.querySelectorAll(".mode").forEach(b => b.onclick = () => {
   const mode = b.dataset.mode, s = selected(), n = +$("count").value;
-  if (mode === "ujian") startQuiz(PG.map(pgItem), true, 30 * 60, true);
-  else if (mode === "pg") startQuiz(shuffle(PG.filter(q => s.includes(q.kp))).map(pgItem));
+  if (mode === "ujian") startQuiz(PG.map(pgItem), true, 30 * 60);
+  else if (mode === "pg") startQuiz(PG.filter(q => s.includes(q.kp)).map(pgItem));
   else if (mode === "istilah") startQuiz(termQs(s, n));
   else if (mode === "hitung") startQuiz(calcQs(s, n));
   else if (mode === "esai") startIv(ESAI.map(x => ({ ...x, src: "Esai" })), false);
@@ -64,7 +64,8 @@ document.querySelectorAll(".mode").forEach(b => b.onclick = () => {
 function termQs(kps, n) {
   const pool = TERMS.filter(t => kps.includes(t.m)).flatMap(t => t.s.map(sc => ({ t, sc })));
   return shuffle(pool).slice(0, n).map(({ t, sc }) => {
-    const same = shuffle(TERMS.filter(x => x !== t && x.m === t.m)), other = shuffle(TERMS.filter(x => x !== t && x.m !== t.m));
+    const fine = x => x !== t && !(t.g && x.g === t.g);
+    const same = shuffle(TERMS.filter(x => fine(x) && x.m === t.m)), other = shuffle(TERMS.filter(x => fine(x) && x.m !== t.m));
     const wrong = same.slice(0, 2).concat(other).slice(0, 3);
     return { m: t.m, kind: "istilah", q: `Situasi:\n“${sc}”\n\nIstilah yang paling tepat untuk situasi ini adalah…`, o: [t.t, ...wrong.map(w => w.t)], e: `${t.t}: ${t.d} Contoh: ${t.x}` };
   });
@@ -72,9 +73,9 @@ function termQs(kps, n) {
 
 // ---------------- Quiz engine ----------------
 let deck = [], idx = 0, score = 0, answers = [], exam = false, timerId = null, deadline = 0;
-function startQuiz(items, isExam = false, seconds = 0, keepOrder = false) {
+function startQuiz(items, isExam = false, seconds = 0) {
   if (!items.length) { alert("Belum ada soal untuk pilihan ini."); return; }
-  deck = items.map(q => ({ ...q, opts: keepOrder && q.orig ? q.orig : shuffle(q.o.map((t, i) => ({ t, ok: i === 0 }))) }));
+  deck = items.map(q => ({ ...q, opts: q.orig ? q.orig : shuffle(q.o.map((t, i) => ({ t, ok: i === 0 }))) }));
   idx = 0; score = 0; answers = []; exam = isExam;
   $("sc").classList.toggle("hide", exam);
   $("timer").classList.toggle("hide", !exam);
@@ -150,7 +151,7 @@ function finish(timeUp = false) {
   });
   show("result");
 }
-$("retryWrong").onclick = () => startQuiz(shuffle(answers.filter(a => !a.ok).map(a => a.q)));
+$("retryWrong").onclick = () => { const w = answers.filter(a => !a.ok).map(a => a.q); startQuiz(w.some(q => q.orig) ? w : shuffle(w)); };
 
 // ---------------- Simulasi esai / wawancara / portofolio ----------------
 let ivDeck = [], ivIdx = 0, ivGot = 0, ivTot = 0;

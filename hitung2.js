@@ -181,11 +181,12 @@ GENERATORS.push(
   }},
   // ---------- LKP 8: kepatuhan inspeksi K3 ----------
   { m: 8, name: "Kepatuhan K3", gen() {
-    const item = rnd(15, 30), ok = rnd(Math.round(item * 0.6), item - 1), tgt = pick([0.9, 0.95]);
-    const p = ok / item;
-    return { q: `Inspeksi K3 gudang memakai ${item} butir checklist (APE, jalur evakuasi, APD, dll). ${ok} butir sesuai. Target kepatuhan ${pct(tgt, 0)}. Berapa tingkat kepatuhan dan apa langkahnya?`,
-      o: opts(`${pct(p)} – di bawah target, buat tindakan perbaikan ber-PIC & tenggat`, [`${pct(p)} – sudah memenuhi target`, `${pct((item - ok) / item)} – di bawah target, buat tindakan perbaikan ber-PIC & tenggat`, `${pct(ok / (item + ok))} – sudah memenuhi target`]),
-      e: `Kepatuhan = ${ok} ÷ ${item} = ${pct(p)} < ${pct(tgt, 0)}. ${item - ok} butir tidak sesuai dicatat sebagai temuan, diberi PIC, tenggat, dan diverifikasi ulang.` };
+    const item = rnd(15, 30), ok = rnd(Math.round(item * 0.6), item), tgt = pick([0.9, 0.95]);
+    const p = ok / item, met = p >= tgt;
+    const A = "sudah memenuhi target, pertahankan dan inspeksi berkala", B = "di bawah target, buat tindakan perbaikan ber-PIC & tenggat";
+    return { q: `Inspeksi K3 gudang memakai ${item} butir checklist (APAR, jalur evakuasi, APD, dll). ${ok} butir sesuai. Target kepatuhan ${pct(tgt, 0)}. Berapa tingkat kepatuhan dan apa langkahnya?`,
+      o: opts(`${pct(p)} – ${met ? A : B}`, [`${pct(p)} – ${met ? B : A}`, `${pct((item - ok) / item)} – ${met ? A : B}`, `${pct(ok / (item + ok))} – ${met ? B : A}`]),
+      e: `Kepatuhan = ${ok} ÷ ${item} = ${pct(p)} ${met ? "≥" : "<"} target ${pct(tgt, 0)}. ` + (met ? "Target tercapai; tetap lakukan inspeksi berkala." : `${item - ok} butir tidak sesuai dicatat sebagai temuan, diberi PIC, tenggat, dan diverifikasi ulang.`) };
   }},
   // ---------- LKP 9: anuitas vs flat total bunga ----------
   { m: 9, name: "Bunga flat vs menurun", gen() {
