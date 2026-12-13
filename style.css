@@ -63,3 +63,7 @@ ul{padding-left:20px;margin:6px 0}
 .flash .ctx{font-size:.86rem;color:var(--muted);margin-top:10px}
 footer{text-align:center;color:var(--muted);font-size:.8rem;padding:10px}
 .hide{display:none!important}
+header .by{margin-top:8px;font-size:.92rem;opacity:.95;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sawer{background:#ffd166;color:#4a2a00;font-weight:700;padding:5px 12px;border-radius:999px;text-decoration:none;font-size:.88rem}
+.sawer:hover{background:#ffc233}
+.sawer.hide{display:none}
