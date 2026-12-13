@@ -11,12 +11,35 @@
 <header><div class="w">
   <h1>Latihan Uji Kompetensi Manajer KDKMP</h1>
   <p>Skema Manajer Koperasi Desa/Kelurahan Merah Putih · Pilihan ganda, esai, wawancara, dan portofolio · 4 Kelompok Pekerjaan</p>
-  <p class="by">Dibuat oleh <b>ABDURROHMAN ADIP</b> <a id="sawer" class="sawer hide" href="#" target="_blank" rel="noopener">☕ Traktir kopi</a></p>
+  <p class="by">Dibuat oleh <b>ABDURROHMAN ADIP</b> <a class="sawer sawerlink" href="https://saweria.co/KDKMP2MAR" target="_blank" rel="noopener">☕ Sawer / traktir kopi</a> <span id="who" class="who hide"></span> <button id="logout" class="linkbtn hide">Keluar</button></p>
 </div></header>
 
 <main>
+  <!-- LOGIN -->
+  <section id="login">
+    <div class="card narrow">
+      <h2>Masuk untuk mulai latihan</h2>
+      <p class="muted">Akses latihan khusus untuk yang sudah sawer. Satu akun hanya bisa dipakai di satu perangkat (HP/laptop pertama yang dipakai login).</p>
+      <form id="lform">
+        <label class="fl">Username<input id="lu" autocomplete="username" required></label>
+        <label class="fl">Password<input id="lp" type="password" autocomplete="current-password" required></label>
+        <button id="lbtn" type="submit">Masuk</button>
+      </form>
+      <p id="lerr" class="err"></p>
+    </div>
+    <div class="card narrow tip">
+      <b>Belum punya akun?</b>
+      <ol>
+        <li>Sawer lewat tombol di bawah.</li>
+        <li>Di kolom pesan Saweria, tulis <b>nama</b> dan <b>nomor WhatsApp</b>-mu.</li>
+        <li>Pemilik situs akan mengirim username dan password ke WhatsApp-mu.</li>
+      </ol>
+      <a class="sawer big sawerlink" href="https://saweria.co/KDKMP2MAR" target="_blank" rel="noopener">☕ Sawer di Saweria</a>
+    </div>
+  </section>
+
   <!-- HOME -->
-  <section id="home">
+  <section id="home" class="hide">
     <div class="card">
       <h2>1. Pilih Kelompok Pekerjaan (KP)</h2>
       <div class="mods" id="mods"></div>
@@ -142,13 +165,6 @@
 </main>
 <footer><b>© 2026 ABDURROHMAN ADIP</b> · Soal disalin dari lembar ujian untuk latihan; pembahasan dan poin jawaban adalah panduan belajar, bukan kunci resmi. Cocokkan kembali dengan materi pelatihan.</footer>
 
-<script src="exam/kp.js"></script>
-<script src="exam/pg.js"></script>
-<script src="exam/lisan.js"></script>
-<script src="exam/porto.js"></script>
-<script src="exam/istilah.js"></script>
-<script src="hitung.js"></script>
-<script src="hitung2.js"></script>
-<script src="app.js"></script>
+<script src="boot.js"></script>
 </body>
 </html>

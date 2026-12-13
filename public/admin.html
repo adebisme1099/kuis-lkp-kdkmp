@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin · Latihan Manajer KDKMP</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.adm table{width:100%;border-collapse:collapse;font-size:.88rem}
+.adm td,.adm th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.adm .acts button{padding:6px 10px;font-size:.8rem;margin:2px}
+.adm .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.okbox{background:var(--okbg);border:1px solid #b7dfc8;border-radius:10px;padding:12px;margin-top:10px;white-space:pre-line}
+</style>
+</head>
+<body>
+<header><div class="w"><h1>Admin akun latihan</h1><p>Buat akun untuk yang sudah sawer, reset perangkat, atau hapus akun.</p></div></header>
+<main class="adm">
+  <section id="alog" class="card narrow">
+    <h2>Masuk admin</h2>
+    <label class="fl">Password admin<input id="apw" type="password" autocomplete="current-password"></label>
+    <button id="ain">Masuk</button>
+    <p id="aerr" class="err"></p>
+  </section>
+  <section id="apanel" class="hide">
+    <div class="card">
+      <h2>Buat akun baru</h2>
+      <div class="grid">
+        <label class="fl">Username<input id="nu" placeholder="mis. budi01"></label>
+        <label class="fl">Nama penyawer<input id="nn" placeholder="nama di Saweria"></label>
+        <label class="fl">Catatan<input id="nnote" placeholder="nominal / no. WA / tanggal"></label>
+        <label class="fl">Password (kosongkan = otomatis)<input id="np"></label>
+      </div>
+      <button id="ncreate">Buat akun</button>
+      <div id="nres"></div>
+      <p id="nerr" class="err"></p>
+    </div>
+    <div class="card">
+      <div class="row" style="margin-top:0;justify-content:space-between"><h2 style="margin:0">Daftar akun <span id="cnt" class="muted"></span></h2><button class="sec" id="refresh">Muat ulang</button></div>
+      <div style="overflow-x:auto"><table id="tbl"></table></div>
+    </div>
+  </section>
+</main>
+<script src="admin.js"></script>
+</body>
+</html>
