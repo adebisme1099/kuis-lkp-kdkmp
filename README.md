@@ -1,14 +1,12 @@
 # Latihan Uji Kompetensi Manajer KDKMP
 
-Situs latihan uji kompetensi skema Manajer Koperasi Desa/Kelurahan Merah Putih. Dibuat oleh ABDURROHMAN ADIP.
+Situs latihan statis (tanpa build) untuk uji kompetensi skema Manajer Koperasi Desa/Kelurahan Merah Putih, disusun per 4 Kelompok Pekerjaan.
 
-Akses memakai login. Satu akun terkunci ke perangkat pertama yang dipakai login; admin bisa me-reset perangkat.
+Mode:
+- Ujian PG asli: 30 soal, 30 menit, urutan dan opsi sesuai lembar ujian
+- Latihan PG per KP dengan kunci dan pembahasan
+- Esai (5), wawancara (10), wawancara portofolio (37) dengan poin jawaban ideal dan pertanyaan lanjutan
+- Ringkasan: unit kompetensi, materi yang diuji, produk portofolio tiap KP
+- Flashcard istilah, kuis istilah, latihan hitung (angka acak)
 
-Struktur:
-- `public/` halaman (login, aplikasi latihan, `admin.html`)
-- `content/` isi soal, hanya dikirim lewat `/api/content` setelah login
-- `api/` fungsi Vercel: `login`, `logout`, `content`, `admin`
-
-Environment Variables di Vercel:
-- `KV_REST_API_URL`, `KV_REST_API_TOKEN` (otomatis dari Storage → Upstash Redis)
-- `ADMIN_PASSWORD` (password halaman admin)
+Data: `exam/kp.js`, `exam/pg.js`, `exam/lisan.js`, `exam/porto.js`, `exam/istilah.js`, generator hitung di `hitung.js` + `hitung2.js`. Logika: `app.js`.
