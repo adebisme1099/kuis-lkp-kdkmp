@@ -34,6 +34,9 @@
         <button class="mode" data-mode="lisan"><span class="ic">🎤</span><b>Wawancara (10 soal)</b><small>Pertanyaan lisan asesor, poin jawaban ideal, dan pertanyaan lanjutan.</small></button>
         <button class="mode kpdep" data-mode="porto"><span class="ic">📁</span><b>Wawancara portofolio</b><small>Pertanyaan "sesuai produk yang dibuat" untuk tiap KP.</small></button>
         <button class="mode kpdep" data-mode="ringkas"><span class="ic">🗂️</span><b>Ringkasan ujian</b><small>Unit kompetensi, materi yang diuji, dan produk portofolio tiap KP.</small></button>
+        <button class="mode kpdep" data-mode="skkni"><span class="ic">🧭</span><b>Peta SKKNI & bukti KUK</b><small>Alur kerja 10 unit, aspek kritis, dan LKP mana yang jadi bukti KUK mana.</small></button>
+        <button class="mode kpdep" data-mode="spg"><span class="ic">🎯</span><b>Latihan topik SKKNI</b><small>Planogram, closing, traffic × basket size, reward-punishment, MoU, 3S, dan urutan alur unit.</small></button>
+        <button class="mode kpdep" data-mode="slisan"><span class="ic">🗣️</span><b>Wawancara SKKNI</b><small>Pertanyaan asesor berdasarkan KUK, dengan poin jawaban.</small></button>
         <button class="mode kpdep" data-mode="flash"><span class="ic">🃏</span><b>Flashcard istilah</b><small>HPP, ROP, planogram, RRAK, PHU, BOPO, MoU, dan lainnya.</small></button>
         <button class="mode kpdep" data-mode="istilah"><span class="ic">📖</span><b>Kuis istilah</b><small>Baca situasinya, lalu tebak istilah yang tepat.</small></button>
         <button class="mode kpdep" data-mode="hitung"><span class="ic">🧮</span><b>Latihan hitung</b><small>HPP, harga jual, ROP, selisih kas, BEP, dengan angka acak.</small></button>
@@ -114,7 +117,7 @@
   <section id="rk" class="hide">
     <div class="card">
       <div class="row" style="margin-top:0;justify-content:space-between">
-        <h2 style="margin:0">Ringkasan uji kompetensi</h2>
+        <h2 style="margin:0" id="rktitle">Ringkasan uji kompetensi</h2>
         <button class="sec" data-home>Kembali ke menu</button>
       </div>
       <div id="rklist"></div>
@@ -147,6 +150,7 @@
 <script src="exam/lisan.js"></script>
 <script src="exam/porto.js"></script>
 <script src="exam/istilah.js"></script>
+<script src="exam/skkni.js"></script>
 <script src="hitung.js"></script>
 <script src="hitung2.js"></script>
 <script src="app.js"></script>

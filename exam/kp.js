@@ -2,14 +2,14 @@
 const UNITS = {
   1: ["K.64SPK14.001.2", "Melakukan Evaluasi Penerapan Prinsip-Prinsip Organisasi dan Manajemen Koperasi Simpan Pinjam/Unit Simpan Pinjam Koperasi (KSP/USP Koperasi)"],
   2: ["G.46RKU00.032.1", "Menyusun Rencana Usaha Gerai Ritel"],
-  3: ["(kode lihat lembar soal)", "Menjalankan Operasional Gerai"],
+  3: ["G.46RKU00.021.1", "Menjalankan Operasional Gerai"],
   4: ["G.46RKU00.017.1", "Mengelola Keuangan Gerai"],
   5: ["G.46RKU00.013.1", "Melakukan Pembelian Barang Dagangan"],
   6: ["G.46RKU00.014.1", "Mengelola Visual Merchandising"],
   7: ["G.46RKU00.027.1", "Menggerakkan Tim Guna Pencapaian Target Penjualan"],
   8: ["G.46RKU00.022.1", "Melakukan Aktivitas Pemasaran"],
   9: ["K.64SPK14.003.2", "Melakukan Kerjasama Antar Koperasi dan Pihak Lain di Bidang Usaha"],
-  10: ["G.46RKU00.019.1 / 021.1", "Melakukan Aspek Keselamatan dan Kesehatan Kerja (K3) Gerai"],
+  10: ["G.46RKU00.019.1", "Melakukan Aspek Keselamatan dan Kesehatan Kerja (K3) Gerai"],
 };
 const KP = {
   1: { judul: "KP 1 · Penyusunan Rencana Usaha Gerai", unit: [1, 10, 2],

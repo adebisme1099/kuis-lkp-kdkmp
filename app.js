@@ -1,8 +1,8 @@
 const $ = id => document.getElementById(id);
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const L = "ABCD";
-const KIND = { pg: "Pilihan ganda", istilah: "Istilah", hitung: "Hitung" };
-const kpName = k => KP[k] ? KP[k].judul : "";
+const KIND = { pg: "Pilihan ganda", istilah: "Istilah", hitung: "Hitung", skkni: "SKKNI" };
+const kpName = k => KP[k] ? KP[k].judul : (+k === 0 ? "Semua KP (unit wajib)" : "");
 
 // Soal hitung: hanya jenis yang relevan dengan ujian, dipetakan ke Kelompok Pekerjaan
 const CALC_MAP = {
@@ -57,8 +57,26 @@ document.querySelectorAll(".mode").forEach(b => b.onclick = () => {
   else if (mode === "lisan") startIv(LISAN.map(x => ({ ...x, src: "Wawancara" })), false);
   else if (mode === "porto") startIv(PORTO.filter(x => s.includes(x.kp)).map(x => ({ ...x, src: "Portofolio" })), true);
   else if (mode === "ringkas") startRk(s);
+  else if (mode === "skkni") startPeta(s);
+  else if (mode === "spg") startQuiz(skkniQs(s));
+  else if (mode === "slisan") startIv(SLISAN.filter(x => x.kp === 0 || s.includes(x.kp)).map(x => ({ ...x, src: "Wawancara SKKNI" })), true);
   else if (mode === "flash") startFc(s);
 });
+
+// ---------------- Latihan topik SKKNI + alur unit ----------------
+function skkniQs(kps) {
+  const inKp = kp => kp === 0 || kps.includes(kp);
+  const fixed = SPG.filter(q => inKp(q.kp)).map(q => ({ m: q.kp, kind: "skkni", ref: "SKKNI " + q.ref, q: q.q, o: [q.o[q.k], ...q.o.filter((_, i) => i !== q.k)], e: q.e }));
+  const flow = [];
+  SKKNI.filter(u => inKp(u.kp)).forEach(u => {
+    for (let i = 0; i < u.alur.length - 1; i++) {
+      const others = shuffle(u.alur.filter((_, j) => j !== i && j !== i + 1)).slice(0, 3);
+      if (others.length < 3) continue;
+      flow.push({ m: u.kp, kind: "skkni", ref: `Alur unit ${u.kode}`, q: `Menurut alur kerja SKKNI unit "${u.judul}", setelah langkah:\n“${u.alur[i]}”\n\nlangkah berikutnya adalah…`, o: [u.alur[i + 1], ...others], e: "Alur lengkap: " + u.alur.map((a, j) => `${j + 1}) ${a}`).join(" → ") });
+    }
+  });
+  return shuffle(fixed).concat(shuffle(flow).slice(0, 10));
+}
 
 // ---------------- Istilah (situasi → istilah) ----------------
 function termQs(kps, n) {
@@ -199,7 +217,7 @@ function ivDone() {
 
 // ---------------- Ringkasan per Kelompok Pekerjaan ----------------
 function startRk(kps) {
-  const box = $("rklist"); box.innerHTML = "";
+  const box = $("rklist"); box.innerHTML = ""; $("rktitle").textContent = "Ringkasan uji kompetensi";
   const intro = document.createElement("div"); intro.className = "rkmod";
   intro.innerHTML = "<h3>Gambaran ujian</h3>";
   const ul0 = document.createElement("ul");
@@ -218,6 +236,30 @@ function startRk(kps) {
     list("Unit kompetensi:", x.unit.map(u => `${UNITS[u][0]} – ${UNITS[u][1]}`));
     list("Yang paling sering diuji:", x.fokus);
     list("Produk portofolio yang harus disiapkan:", x.produk);
+    box.appendChild(d);
+  });
+  show("rk");
+}
+
+// ---------------- Peta SKKNI & bukti KUK ----------------
+function startPeta(kps) {
+  const box = $("rklist"); box.innerHTML = ""; $("rktitle").textContent = "Peta SKKNI & bukti KUK";
+  const intro = document.createElement("div"); intro.className = "rkmod";
+  intro.innerHTML = "<h3>Cara memakai peta ini</h3>";
+  const p0 = document.createElement("p");
+  p0.textContent = "SKKNI adalah standarnya (unit → elemen → KUK). LKP yang sudah kamu kerjakan adalah bukti bahwa kamu pernah melakukan tugas itu. Saat wawancara, jawab dengan pola: langkah sesuai alur unit → bukti (LKP/dokumen) → alasan. Unit 001.2 (koperasi) dan 019 (K3) selalu ikut di setiap KP.";
+  intro.appendChild(p0); box.appendChild(intro);
+  SKKNI.filter(u => u.kp === 0 || kps.includes(u.kp)).forEach(u => {
+    const d = document.createElement("div"); d.className = "rkmod";
+    const add = (tag, txt, cls) => { const e = document.createElement(tag); e.textContent = txt; if (cls) e.className = cls; d.appendChild(e); return e; };
+    const list = (title, arr, ol) => { add("p", title, "muted"); const l = document.createElement(ol ? "ol" : "ul"); arr.forEach(s => { const li = document.createElement("li"); li.textContent = s; l.appendChild(li); }); d.appendChild(l); };
+    add("h3", `${u.kode} · ${u.judul}`);
+    add("p", `${kpName(u.kp)} · ${u.el} elemen, ${u.kuk} KUK`, "muted");
+    list("Alur kerja (urutan jawaban):", u.alur, true);
+    list("Aspek kritis (paling menentukan kompeten):", u.kritis);
+    list("Bukti portofolio yang disiapkan:", u.bukti);
+    list("LKP yang bisa dipakai sebagai bukti → KUK:", u.lkp.map(([a, b]) => `${a}: ${b}`));
+    list("Contoh pertanyaan asesor:", u.tanya);
     box.appendChild(d);
   });
   show("rk");
